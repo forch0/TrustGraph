@@ -95,3 +95,10 @@ pnpm install        # after cloning / dependency changes
 pnpm run check      # lint + typecheck + tests (pre-commit gate)
 pnpm run build      # build all packages
 ```
+
+## Self-scan config
+
+`trustgraph.config.json` gates CI self-scan on `vuln-severity-threshold`
+only (`blocking`). `missing-metadata` still reports but cannot fail the
+build: declared-but-unresolved versions are expected while the
+pnpm-lock.yaml adapter is unimplemented.

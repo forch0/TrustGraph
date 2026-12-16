@@ -1,10 +1,4 @@
 {
-  "$schema": "trustgraph configuration — see docs/trustgraph_product.md",
   "sources": { "advisories": [] },
-  "blocking": ["vuln-severity-threshold"],
-  "policies": {
-    "missing-metadata": {
-      "comment": "declared-but-unresolved versions are expected while the pnpm-lock.yaml adapter is pending; the policy still reports, it just cannot gate"
-    }
-  }
+  "blocking": ["vuln-severity-threshold"]
 }
