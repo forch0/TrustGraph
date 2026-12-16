@@ -1,0 +1,25 @@
+{
+  "name": "@trustgraph/advisories",
+  "version": "0.1.0",
+  "description": "TrustGraph vulnerability data-source adapters and matching",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@trustgraph/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.6.3",
+    "vitest": "3.0.5"
+  }
+}
