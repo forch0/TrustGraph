@@ -83,6 +83,11 @@ origin + freshness preserved, unknown states explicit, no untrusted
 execution, unit + integration coverage, security reviewed,
 deterministic output, public APIs documented, CI green.
 
+## Commit convention
+
+No tool attribution in commit messages: no "Generated with ..." lines,
+no `Co-Authored-By` trailers. Concise message focused on the why.
+
 ## Commands
 
 ```bash
