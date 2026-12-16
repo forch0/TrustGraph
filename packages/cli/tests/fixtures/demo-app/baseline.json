@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "toolVersion": "0.1.0",
+    "rulesetVersion": "2026-12",
+    "analyzedAt": "2026-12-01T00:00:00.000Z",
+    "inputDigests": {}
+  },
+  "components": [
+    {
+      "id": "pkg:npm/alpha@0.9.0",
+      "name": "alpha",
+      "version": "0.9.0",
+      "purl": "pkg:npm/alpha@0.9.0",
+      "packageType": "library",
+      "direct": true,
+      "sourceFiles": ["package-lock.json"],
+      "evidence": []
+    }
+  ],
+  "edges": [],
+  "findings": [
+    {
+      "id": "finding-osv-OLD-1-pkg:npm/alpha@0.9.0",
+      "ruleId": "advisory-match",
+      "title": "OLD-1: historical issue",
+      "description": "resolved in current analysis",
+      "severity": "low",
+      "status": "confirmed",
+      "componentIds": ["pkg:npm/alpha@0.9.0"],
+      "evidenceIds": []
+    }
+  ],
+  "coverage": [{ "source": "osv", "status": "ok", "attempted": 1, "checked": 1 }],
+  "policyResults": [],
+  "evidence": [],
+  "diagnostics": []
+}

@@ -24,6 +24,28 @@ describe("collectInventory", () => {
     expect(inv.components.filter((c) => c.name === "alpha")).toHaveLength(1);
   });
 
+  it("rewrites edges whose endpoint merged into a versioned component", async () => {
+    const root = `${fixtures}/npm-basic`;
+    const inv = await collectInventory(root, new NodeFileReader({ projectRoot: root }));
+    const ids = new Set(inv.components.map((c) => c.id));
+
+    // Manifest edges target versionless ids (pkg:npm/alpha); after the
+    // merge every edge endpoint must resolve to a real component.
+    for (const e of inv.edges) {
+      expect(ids.has(e.from), `edge from ${e.from}`).toBe(true);
+      expect(ids.has(e.to), `edge to ${e.to}`).toBe(true);
+    }
+    // The root's direct-dependency edges survive the merge.
+    const rootEdges = inv.edges.filter(
+      (e) => e.from === "trustgraph:root" && e.relationship === "depends-on",
+    );
+    expect(rootEdges.map((e) => e.to).sort()).toEqual([
+      "pkg:npm/alpha@1.0.0",
+      "pkg:npm/beta@2.1.4",
+      "pkg:npm/delta@4.0.3",
+    ]);
+  });
+
   it("records sha256 input digests for reproducibility", async () => {
     const root = `${fixtures}/npm-basic`;
     const inv = await collectInventory(root, new NodeFileReader({ projectRoot: root }));

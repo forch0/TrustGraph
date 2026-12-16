@@ -34,6 +34,37 @@ importers:
         specifier: 3.0.5
         version: 3.0.5(@types/node@22.10.2)
 
+  packages/cli:
+    dependencies:
+      '@trustgraph/advisories':
+        specifier: workspace:*
+        version: link:../advisories
+      '@trustgraph/core':
+        specifier: workspace:*
+        version: link:../core
+      '@trustgraph/graph':
+        specifier: workspace:*
+        version: link:../graph
+      '@trustgraph/parsers':
+        specifier: workspace:*
+        version: link:../parsers
+      '@trustgraph/policy':
+        specifier: workspace:*
+        version: link:../policy
+    devDependencies:
+      '@biomejs/biome':
+        specifier: 1.9.4
+        version: 1.9.4
+      '@types/node':
+        specifier: 22.10.2
+        version: 22.10.2
+      typescript:
+        specifier: 5.6.3
+        version: 5.6.3
+      vitest:
+        specifier: 3.0.5
+        version: 3.0.5(@types/node@22.10.2)
+
   packages/core:
     devDependencies:
       typescript:

@@ -1,0 +1,34 @@
+{
+  "name": "@trustgraph/cli",
+  "version": "0.1.0",
+  "description": "TrustGraph command-line interface",
+  "type": "module",
+  "bin": {
+    "trustgraph": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@trustgraph/advisories": "workspace:*",
+    "@trustgraph/core": "workspace:*",
+    "@trustgraph/graph": "workspace:*",
+    "@trustgraph/parsers": "workspace:*",
+    "@trustgraph/policy": "workspace:*"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "1.9.4",
+    "@types/node": "22.10.2",
+    "typescript": "5.6.3",
+    "vitest": "3.0.5"
+  }
+}

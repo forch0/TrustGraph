@@ -82,16 +82,39 @@ export async function collectInventory(
     for (const e of c.evidence) e.observedAt = stamp;
   }
 
-  const components = reconcile(
+  const { components, idRemap } = reconcile(
     results.flatMap((r) => r.components),
     diagnostics,
   );
+
+  // Edges emitted against versionless ids (e.g. manifest declarations)
+  // must follow their endpoint through the merge, or they dangle.
+  const edges = dedupeEdges(
+    results.flatMap((r) => r.edges).map((e) => ({
+      ...e,
+      from: idRemap.get(e.from) ?? e.from,
+      to: idRemap.get(e.to) ?? e.to,
+    })),
+  );
+
   return {
     components,
-    edges: results.flatMap((r) => r.edges),
+    edges,
     diagnostics: [...diagnostics, ...results.flatMap((r) => r.diagnostics)],
     inputDigests,
   };
+}
+
+function dedupeEdges(edges: DependencyEdge[]): DependencyEdge[] {
+  const seen = new Set<string>();
+  const out: DependencyEdge[] = [];
+  for (const e of edges) {
+    const key = `${e.from}${e.to}${e.relationship}${e.scope ?? ""}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(e);
+  }
+  return out;
 }
 
 function identityKey(c: Component): string | undefined {
@@ -107,7 +130,10 @@ function identityKey(c: Component): string | undefined {
  * absent from the lockfile stays versionless with a diagnostic — it is
  * declared but not resolved, which is itself meaningful.
  */
-function reconcile(components: Component[], diagnostics: Diagnostic[]): Component[] {
+function reconcile(
+  components: Component[],
+  diagnostics: Diagnostic[],
+): { components: Component[]; idRemap: Map<string, string> } {
   const byVersionedIdentity = new Map<string, Component>();
   for (const c of components) {
     if (c.version !== undefined) {
@@ -117,6 +143,7 @@ function reconcile(components: Component[], diagnostics: Diagnostic[]): Componen
   }
 
   const merged = new Map<string, Component>();
+  const idRemap = new Map<string, string>();
   for (const c of components) {
     const key = identityKey(c);
     // A versionless component merges into a versioned one of the same
@@ -127,6 +154,7 @@ function reconcile(components: Component[], diagnostics: Diagnostic[]): Componen
       existing.direct = existing.direct || c.direct;
       existing.sourceFiles = [...new Set([...existing.sourceFiles, ...c.sourceFiles])];
       existing.evidence = [...existing.evidence, ...c.evidence];
+      if (existing.id !== c.id) idRemap.set(c.id, existing.id);
       continue;
     }
     if (c.version === undefined && c.id !== ROOT_COMPONENT_ID && key && !target) {
@@ -139,5 +167,8 @@ function reconcile(components: Component[], diagnostics: Diagnostic[]): Componen
     }
     merged.set(c.id, c);
   }
-  return [...merged.values()].sort((a, b) => a.id.localeCompare(b.id));
+  return {
+    components: [...merged.values()].sort((a, b) => a.id.localeCompare(b.id)),
+    idRemap,
+  };
 }
