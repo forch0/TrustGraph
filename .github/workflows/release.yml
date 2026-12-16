@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+# Publishing happens only on version tags, with npm provenance (OIDC)
+# instead of long-lived tokens where supported.
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run ci
+
+      - name: Pack smoke test
+        run: |
+          mkdir -p /tmp/packs
+          for p in core parsers graph advisories policy cli; do
+            (cd "packages/$p" && pnpm pack --pack-destination /tmp/packs >/dev/null)
+          done
+          ls /tmp/packs/*.tgz | wc -l | grep -q 6
+
+      - name: Publish packages
+        run: pnpm -r publish --access public --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: GitHub release
+        run: gh release create "${{ github.ref_name }}" --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

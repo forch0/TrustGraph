@@ -1,0 +1,298 @@
+{
+  "components": [
+    {
+      "direct": true,
+      "ecosystem": "npm",
+      "evidence": [
+        {
+          "confidence": "reported",
+          "details": {
+            "lockfileKey": "node_modules/bundler"
+          },
+          "digest": "sha256:3ce3dfd96a88982fdc497d49584aea12663a2497cc6bd3c365e3ee826b3cb381",
+          "id": "ev-lockfile-3ce3dfd96a88982f",
+          "kind": "lockfile",
+          "observedAt": "2026-12-16T20:44:54.500Z",
+          "source": "package-lock.json"
+        },
+        {
+          "confidence": "reported",
+          "details": {
+            "declaredRange": "^5.0.0",
+            "section": "devDependencies"
+          },
+          "digest": "sha256:0d6b8f659762a5c8b8438e552294a404232240b265ed256b87a99ab1f3a30024",
+          "id": "ev-manifest-0d6b8f659762a5c8",
+          "kind": "manifest",
+          "observedAt": "2026-12-16T20:44:54.500Z",
+          "source": "package.json"
+        }
+      ],
+      "id": "pkg:npm/bundler@5.1.2",
+      "name": "bundler",
+      "packageType": "library",
+      "purl": "pkg:npm/bundler@5.1.2",
+      "sourceFiles": ["package-lock.json", "package.json"],
+      "version": "5.1.2"
+    },
+    {
+      "direct": false,
+      "ecosystem": "npm",
+      "evidence": [
+        {
+          "confidence": "reported",
+          "details": {
+            "lockfileKey": "node_modules/deep-util"
+          },
+          "digest": "sha256:3ce3dfd96a88982fdc497d49584aea12663a2497cc6bd3c365e3ee826b3cb381",
+          "id": "ev-lockfile-3ce3dfd96a88982f",
+          "kind": "lockfile",
+          "observedAt": "2026-12-16T20:44:54.500Z",
+          "source": "package-lock.json"
+        }
+      ],
+      "id": "pkg:npm/deep-util@0.9.7",
+      "name": "deep-util",
+      "packageType": "library",
+      "purl": "pkg:npm/deep-util@0.9.7",
+      "sourceFiles": ["package-lock.json"],
+      "version": "0.9.7"
+    },
+    {
+      "direct": false,
+      "ecosystem": "npm",
+      "evidence": [
+        {
+          "confidence": "reported",
+          "details": {
+            "lockfileKey": "node_modules/template-engine"
+          },
+          "digest": "sha256:3ce3dfd96a88982fdc497d49584aea12663a2497cc6bd3c365e3ee826b3cb381",
+          "id": "ev-lockfile-3ce3dfd96a88982f",
+          "kind": "lockfile",
+          "observedAt": "2026-12-16T20:44:54.500Z",
+          "source": "package-lock.json"
+        }
+      ],
+      "id": "pkg:npm/template-engine@1.3.9",
+      "name": "template-engine",
+      "packageType": "library",
+      "purl": "pkg:npm/template-engine@1.3.9",
+      "sourceFiles": ["package-lock.json"],
+      "version": "1.3.9"
+    },
+    {
+      "direct": true,
+      "ecosystem": "npm",
+      "evidence": [
+        {
+          "confidence": "reported",
+          "details": {
+            "lockfileKey": "node_modules/web-framework"
+          },
+          "digest": "sha256:3ce3dfd96a88982fdc497d49584aea12663a2497cc6bd3c365e3ee826b3cb381",
+          "id": "ev-lockfile-3ce3dfd96a88982f",
+          "kind": "lockfile",
+          "observedAt": "2026-12-16T20:44:54.500Z",
+          "source": "package-lock.json"
+        },
+        {
+          "confidence": "reported",
+          "details": {
+            "declaredRange": "^2.4.0",
+            "section": "dependencies"
+          },
+          "digest": "sha256:0d6b8f659762a5c8b8438e552294a404232240b265ed256b87a99ab1f3a30024",
+          "id": "ev-manifest-0d6b8f659762a5c8",
+          "kind": "manifest",
+          "observedAt": "2026-12-16T20:44:54.500Z",
+          "source": "package.json"
+        }
+      ],
+      "id": "pkg:npm/web-framework@2.4.1",
+      "name": "web-framework",
+      "packageType": "library",
+      "purl": "pkg:npm/web-framework@2.4.1",
+      "sourceFiles": ["package-lock.json", "package.json"],
+      "version": "2.4.1"
+    },
+    {
+      "direct": true,
+      "ecosystem": "npm",
+      "evidence": [
+        {
+          "confidence": "reported",
+          "digest": "sha256:0d6b8f659762a5c8b8438e552294a404232240b265ed256b87a99ab1f3a30024",
+          "id": "ev-manifest-0d6b8f659762a5c8",
+          "kind": "manifest",
+          "observedAt": "2026-12-16T20:44:54.500Z",
+          "source": "package.json"
+        }
+      ],
+      "id": "trustgraph:root",
+      "name": "demo-shop",
+      "packageType": "project",
+      "sourceFiles": ["package.json"],
+      "version": "1.0.0"
+    }
+  ],
+  "coverage": [],
+  "diagnostics": [],
+  "edges": [
+    {
+      "from": "pkg:npm/template-engine@1.3.9",
+      "relationship": "depends-on",
+      "scope": "runtime",
+      "sourceFile": "package-lock.json",
+      "to": "pkg:npm/deep-util@0.9.7"
+    },
+    {
+      "from": "pkg:npm/web-framework@2.4.1",
+      "relationship": "depends-on",
+      "scope": "runtime",
+      "sourceFile": "package-lock.json",
+      "to": "pkg:npm/template-engine@1.3.9"
+    },
+    {
+      "from": "trustgraph:root",
+      "relationship": "depends-on",
+      "scope": "development",
+      "sourceFile": "package.json",
+      "to": "pkg:npm/bundler@5.1.2"
+    },
+    {
+      "from": "trustgraph:root",
+      "relationship": "depends-on",
+      "scope": "runtime",
+      "sourceFile": "package.json",
+      "to": "pkg:npm/web-framework@2.4.1"
+    }
+  ],
+  "evidence": [
+    {
+      "confidence": "reported",
+      "details": {
+        "lockfileKey": "node_modules/bundler"
+      },
+      "digest": "sha256:3ce3dfd96a88982fdc497d49584aea12663a2497cc6bd3c365e3ee826b3cb381",
+      "id": "ev-lockfile-3ce3dfd96a88982f",
+      "kind": "lockfile",
+      "observedAt": "2026-12-16T20:44:54.500Z",
+      "source": "package-lock.json"
+    },
+    {
+      "confidence": "reported",
+      "details": {
+        "lockfileKey": "node_modules/deep-util"
+      },
+      "digest": "sha256:3ce3dfd96a88982fdc497d49584aea12663a2497cc6bd3c365e3ee826b3cb381",
+      "id": "ev-lockfile-3ce3dfd96a88982f",
+      "kind": "lockfile",
+      "observedAt": "2026-12-16T20:44:54.500Z",
+      "source": "package-lock.json"
+    },
+    {
+      "confidence": "reported",
+      "details": {
+        "lockfileKey": "node_modules/template-engine"
+      },
+      "digest": "sha256:3ce3dfd96a88982fdc497d49584aea12663a2497cc6bd3c365e3ee826b3cb381",
+      "id": "ev-lockfile-3ce3dfd96a88982f",
+      "kind": "lockfile",
+      "observedAt": "2026-12-16T20:44:54.500Z",
+      "source": "package-lock.json"
+    },
+    {
+      "confidence": "reported",
+      "details": {
+        "lockfileKey": "node_modules/web-framework"
+      },
+      "digest": "sha256:3ce3dfd96a88982fdc497d49584aea12663a2497cc6bd3c365e3ee826b3cb381",
+      "id": "ev-lockfile-3ce3dfd96a88982f",
+      "kind": "lockfile",
+      "observedAt": "2026-12-16T20:44:54.500Z",
+      "source": "package-lock.json"
+    },
+    {
+      "confidence": "reported",
+      "details": {
+        "declaredRange": "^5.0.0",
+        "section": "devDependencies"
+      },
+      "digest": "sha256:0d6b8f659762a5c8b8438e552294a404232240b265ed256b87a99ab1f3a30024",
+      "id": "ev-manifest-0d6b8f659762a5c8",
+      "kind": "manifest",
+      "observedAt": "2026-12-16T20:44:54.500Z",
+      "source": "package.json"
+    },
+    {
+      "confidence": "reported",
+      "details": {
+        "declaredRange": "^2.4.0",
+        "section": "dependencies"
+      },
+      "digest": "sha256:0d6b8f659762a5c8b8438e552294a404232240b265ed256b87a99ab1f3a30024",
+      "id": "ev-manifest-0d6b8f659762a5c8",
+      "kind": "manifest",
+      "observedAt": "2026-12-16T20:44:54.500Z",
+      "source": "package.json"
+    },
+    {
+      "confidence": "reported",
+      "digest": "sha256:0d6b8f659762a5c8b8438e552294a404232240b265ed256b87a99ab1f3a30024",
+      "id": "ev-manifest-0d6b8f659762a5c8",
+      "kind": "manifest",
+      "observedAt": "2026-12-16T20:44:54.500Z",
+      "source": "package.json"
+    }
+  ],
+  "findings": [],
+  "meta": {
+    "analyzedAt": "2026-12-16T20:44:54.671Z",
+    "inputDigests": {
+      "package-lock.json": "3ce3dfd96a88982fdc497d49584aea12663a2497cc6bd3c365e3ee826b3cb381",
+      "package.json": "0d6b8f659762a5c8b8438e552294a404232240b265ed256b87a99ab1f3a30024"
+    },
+    "rulesetVersion": "2026-12",
+    "toolVersion": "0.1.0"
+  },
+  "policyResults": [
+    {
+      "findingIds": [],
+      "message": "no disallowed licences configured",
+      "policyId": "disallowed-licenses",
+      "status": "indeterminate"
+    },
+    {
+      "findingIds": [],
+      "message": "all components have version",
+      "policyId": "missing-metadata",
+      "status": "pass"
+    },
+    {
+      "findingIds": [],
+      "message": "no artifact patterns configured",
+      "policyId": "required-provenance",
+      "status": "indeterminate"
+    },
+    {
+      "findingIds": [],
+      "message": "no advisory sources configured",
+      "policyId": "stale-intelligence",
+      "status": "indeterminate"
+    },
+    {
+      "findingIds": [],
+      "message": "no unresolved references",
+      "policyId": "unresolved-references",
+      "status": "pass"
+    },
+    {
+      "findingIds": [],
+      "message": "no advisory source configured; vulnerability status unknown",
+      "policyId": "vuln-severity-threshold",
+      "status": "indeterminate"
+    }
+  ],
+  "schemaVersion": 1
+}

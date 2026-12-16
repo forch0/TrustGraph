@@ -70,6 +70,18 @@ describe("trustgraph cli", () => {
     expect(r.out).toContain("Policies:");
   });
 
+  it("analyze --format md renders a markdown table report", async () => {
+    const r = await main(["analyze", "--source", "osv", "--format", "md"], {
+      cwd: FIXTURE,
+      fetchFn,
+    });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("## TrustGraph");
+    expect(r.out).toContain("| Source | Status | Checked |");
+    expect(r.out).toContain("| Severity | Status | Finding | Remediation |");
+    expect(r.out).toContain("GHSA-test-alpha");
+  });
+
   it("analyze --source osv surfaces advisory findings and exits 1 on blocking fail", async () => {
     const r = await main(["analyze", "--source", "osv"], { cwd: FIXTURE, fetchFn });
     expect(r.code).toBe(1);

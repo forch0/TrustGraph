@@ -1,0 +1,11 @@
+{
+  "name": "demo-shop",
+  "version": "1.0.0",
+  "description": "TrustGraph demo: a small app with a transitive vulnerable dependency",
+  "dependencies": {
+    "web-framework": "^2.4.0"
+  },
+  "devDependencies": {
+    "bundler": "^5.0.0"
+  }
+}

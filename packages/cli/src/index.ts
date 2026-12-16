@@ -7,4 +7,5 @@ export {
   type TrustGraphConfig,
 } from "./commands.js";
 export { main } from "./cli.js";
+export { renderMarkdown } from "./markdown.js";
 export { renderTerminal } from "./terminal.js";

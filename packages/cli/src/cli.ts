@@ -10,6 +10,7 @@ import {
   type TrustGraphConfig,
   runAnalysis,
 } from "./commands.js";
+import { renderMarkdown } from "./markdown.js";
 import { renderTerminal } from "./terminal.js";
 
 const USAGE = `TrustGraph — software supply-chain intelligence
@@ -26,7 +27,7 @@ Commands:
   provenance verify <file>    Verify an attestation (phase 5 — not yet implemented)
 
 Options:
-  --format json|terminal      Output format (default: terminal)
+  --format json|terminal|md   Output format (default: terminal)
   --config <file>             Config file (default: trustgraph.config.json)
   --source <name>             Enable an advisory source (e.g. osv); repeatable
   --offline                   No network access, even if sources configured
@@ -108,7 +109,12 @@ export async function main(
 
   const [cmd, ...rest] = parsed.positionals;
   const reader = new NodeFileReader({ projectRoot: env.cwd });
-  const format = parsed.values.format === "json" ? "json" : "terminal";
+  const format =
+    parsed.values.format === "json"
+      ? "json"
+      : parsed.values.format === "md" || parsed.values.format === "markdown"
+        ? "md"
+        : "terminal";
 
   let config: TrustGraphConfig;
   try {
@@ -141,11 +147,13 @@ export async function main(
     switch (cmd) {
       case "analyze": {
         const { report, exitCode } = await analyze();
-        return {
-          code: exitCode,
-          out: format === "json" ? `${reportToJson(report)}\n` : renderTerminal(report),
-          err: stderrDiagnostics(report),
-        };
+        const out =
+          format === "json"
+            ? `${reportToJson(report)}\n`
+            : format === "md"
+              ? renderMarkdown(report)
+              : renderTerminal(report);
+        return { code: exitCode, out, err: stderrDiagnostics(report) };
       }
       case "policy": {
         if (rest[0] !== "check") return usage2("policy check");
