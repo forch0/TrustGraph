@@ -113,8 +113,6 @@ OSV.dev ──► @trustgraph/advisories ──► @trustgraph/policy ──► 
 - [`docs/graph.md`](docs/graph.md) — graph query semantics and bounds
 - [`docs/provenance.md`](docs/provenance.md) — verification depth model, trust policy config, honest gaps (no Rekor)
 - [`docs/decisions/`](docs/decisions/) — ADRs
-- [`docs/implementation/`](docs/implementation/) — phased build plan with status
-- [`docs/trustgraph_product.md`](docs/trustgraph_product.md) — full product spec
 - [`examples/demo-app`](examples/demo-app/) — runnable demo with a committed baseline
 
 ## Development

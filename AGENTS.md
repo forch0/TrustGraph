@@ -3,6 +3,7 @@
 > Guidance for humans and AI agents working in this repository. Read
 > `docs/trustgraph_product.md` (product spec) and
 > `docs/implementation/README.md` (phase plan) before non-trivial work.
+> (Both are intentionally not committed — present only in the author's checkout.)
 
 ## Product goals (short)
 
