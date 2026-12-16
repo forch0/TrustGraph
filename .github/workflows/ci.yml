@@ -32,3 +32,25 @@ jobs:
 
       - name: Build
         run: pnpm run build
+
+      - name: Self-scan (dogfooding)
+        run: node packages/cli/dist/cli.js analyze --offline
+
+      - name: Determinism check
+        run: |
+          node packages/cli/dist/cli.js analyze --offline --format json > run1.json
+          node packages/cli/dist/cli.js analyze --offline --format json > run2.json
+          node -e "
+            const strip = (f) => {
+              const r = require('./' + f);
+              delete r.meta.analyzedAt;
+              for (const e of r.evidence) delete e.observedAt;
+              for (const c of r.components) for (const e of c.evidence) delete e.observedAt;
+              return JSON.stringify(r);
+            };
+            if (strip('run1.json') !== strip('run2.json')) {
+              console.error('Non-deterministic report output');
+              process.exit(1);
+            }
+            console.log('Deterministic: identical outputs modulo timestamps');
+          "
