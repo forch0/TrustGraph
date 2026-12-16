@@ -1,5 +1,8 @@
 {
   // Use the workspace TypeScript (5.6.3) — its tsserver understands
   // NodeNext .js -> .ts specifier resolution used by this codebase.
-  "typescript.tsdk": "node_modules\\typescript\\lib"
+  "js/ts.tsdk.path": "node_modules\\typescript\\lib",
+  // This environment cannot reach schemastore.org / biomejs.dev —
+  // disable remote JSON schema downloads to silence the warnings.
+  "json.schemaDownload.enable": false
 }
