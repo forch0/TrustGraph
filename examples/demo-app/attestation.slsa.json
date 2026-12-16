@@ -1,0 +1,23 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "demo-shop-1.0.0.tgz",
+      "digest": { "sha256": "ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12" }
+    }
+  ],
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "https://github.com/npm/cli/gha/v1",
+      "externalParameters": { "source": "https://github.com/acme/demo-shop" }
+    },
+    "runDetails": {
+      "builder": { "id": "https://github.com/actions/runner" },
+      "metadata": {
+        "startedOn": "2026-12-01T10:00:00Z",
+        "finishedOn": "2026-12-01T10:04:00Z"
+      }
+    }
+  }
+}

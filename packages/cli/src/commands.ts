@@ -1,14 +1,17 @@
+import { createHash } from "node:crypto";
 import { OsvProvider, matchesToFindings } from "@trustgraph/advisories";
 import type { AnalysisReport, Clock, Diagnostic } from "@trustgraph/core";
 import { buildGraph } from "@trustgraph/graph";
 import { NodeFileReader, collectInventory, defaultAdapters } from "@trustgraph/parsers";
 import {
+  type ProvenanceInput,
   RULESET_VERSION,
   attachRemediation,
   buildReport,
   defaultPolicies,
   evaluatePolicies,
 } from "@trustgraph/policy";
+import { type TrustPolicy, verifyAttestation } from "@trustgraph/provenance";
 
 export const TOOL_VERSION = "0.1.0";
 
@@ -18,6 +21,11 @@ export interface TrustGraphConfig {
   policies?: Record<string, Record<string, unknown>>;
   /** Policy ids whose "fail" maps to exit 1 (default: all). */
   blocking?: string[];
+  /** Provenance trust policy for `provenance verify`. */
+  trust?: TrustPolicy & {
+    /** Attestation files verified during analyze → policy input. */
+    attestations?: string[];
+  };
 }
 
 export interface CommandResult {
@@ -78,6 +86,34 @@ export async function runAnalysis(opts: AnalyzeOptions): Promise<AnalysisOutcome
   attachRemediation(findings, matches, graph);
   const evidence = [...advisoryEvidence, ...inventory.components.flatMap((c) => c.evidence)];
 
+  // Provenance attestations listed in config are verified and fed to
+  // the policy layer — a file that cannot be read yields "missing",
+  // never silently skipped.
+  const provenance: ProvenanceInput[] = [];
+  for (const path of opts.config.trust?.attestations ?? []) {
+    let result: {
+      status: ProvenanceInput["status"];
+      depth?: ProvenanceInput["depth"];
+      subjectName?: string;
+      diagnostics: Diagnostic[];
+    };
+    try {
+      const content = await reader.readFile(path);
+      result = await verifyAttestation(
+        { filePath: path, content, sha256: createHash("sha256").update(content).digest("hex") },
+        { ...(opts.config.trust !== undefined ? { policy: opts.config.trust } : {}) },
+      );
+    } catch {
+      result = { status: "missing" as const, diagnostics: [] };
+    }
+    provenance.push({
+      status: result.status,
+      ...(result.depth !== undefined ? { depth: result.depth } : {}),
+      ...(result.subjectName !== undefined ? { subjectComponentId: result.subjectName } : {}),
+    });
+    for (const d of result.diagnostics) allDiagnostics.push(d);
+  }
+
   allDiagnostics = [...allDiagnostics, ...graph.diagnostics];
   const evaluated = evaluatePolicies(
     {
@@ -88,6 +124,7 @@ export async function runAnalysis(opts: AnalyzeOptions): Promise<AnalysisOutcome
       evidence,
       coverage,
       diagnostics: allDiagnostics,
+      ...(provenance.length > 0 ? { provenance } : {}),
     },
     defaultPolicies,
     opts.config.policies ?? {},

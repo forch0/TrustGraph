@@ -54,6 +54,7 @@ input/config · `3` required operation failed.
 | `explain <component>` | Entry paths, evidence, findings, and the direct dependency to change |
 | `graph paths <component>` | All dependency paths to a component (bounded) |
 | `sbom inspect <file>` | Validate + summarise a CycloneDX/SPDX SBOM |
+| `provenance verify <file>` | Verify a SLSA/in-toto attestation (DSSE or bare statement) |
 | `policy check` | Policy outcomes without the full report |
 | `diff --baseline <file>` | Compare against a committed baseline report |
 
@@ -68,7 +69,7 @@ input/config · `3` required operation failed.
 | CycloneDX JSON 1.5/1.6 | ✅ version-gated structural validation |
 | SPDX JSON 2.3 | ✅ `packages` + `relationships` |
 | OSV.dev | ✅ batch queries, freshness tracking, stale-cache flagging |
-| SLSA/in-toto | ⏳ `provenance verify` stubbed (phase 5) |
+| SLSA/in-toto + DSSE | ✅ structure → signature → trusted-identity, depth always labeled |
 
 Full matrix: [`docs/supported-inputs.md`](docs/supported-inputs.md).
 
@@ -85,7 +86,7 @@ TrustGraph is an **evidence engine**, not a scanner replacement.
 | Baseline diffing (`diff --baseline`) | ✅ | ❌ | ❌ | ❌ |
 | Vulnerability data | OSV | OSV | many feeds | OSV |
 | Ecosystem coverage | npm only | many | many | many |
-| Provenance attestation verification | phase 5 | ❌ | ❌ | ❌ |
+| Provenance attestation verification | ✅ (labeled depth) | ❌ | ❌ | ❌ |
 
 ## Architecture
 
@@ -110,6 +111,7 @@ OSV.dev ──► @trustgraph/advisories ──► @trustgraph/policy ──► 
 - [`docs/threat-model.md`](docs/threat-model.md) — trust boundaries, adversarial inputs, security invariants
 - [`docs/supported-inputs.md`](docs/supported-inputs.md) — input format matrix
 - [`docs/graph.md`](docs/graph.md) — graph query semantics and bounds
+- [`docs/provenance.md`](docs/provenance.md) — verification depth model, trust policy config, honest gaps (no Rekor)
 - [`docs/decisions/`](docs/decisions/) — ADRs
 - [`docs/implementation/`](docs/implementation/) — phased build plan with status
 - [`docs/trustgraph_product.md`](docs/trustgraph_product.md) — full product spec

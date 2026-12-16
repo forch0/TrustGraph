@@ -28,7 +28,13 @@ follows [Keep a Changelog](https://keepachangelog.com/).
 - `@trustgraph/cli` — `trustgraph` commands: `analyze` (`--format
   json|terminal|md`, `--source`, `--offline`), `explain`,
   `graph paths`, `sbom inspect`, `policy check`, `diff --baseline`,
-  `provenance verify` (stub until phase 5). Exit codes 0/1/2/3.
+  `provenance verify`. Exit codes 0/1/2/3.
+- `@trustgraph/provenance` — in-toto Statement (SLSA v1/v0.2) + DSSE
+  envelope parsing, three explicitly labeled verification depths
+  (structure/signature/trusted-identity), DSSE signature checks via
+  `node:crypto` against configured keys, `VerifierPlugin` seam for
+  keyless sigstore, `trust.attestations` wiring into
+  `required-provenance` policy.
 - CI: lint, typecheck, tests, build, self-scan dogfooding, and a
   byte-level determinism check on consecutive reports.
 
@@ -36,5 +42,6 @@ follows [Keep a Changelog](https://keepachangelog.com/).
 
 - `yarn.lock` detected but not parsed (`TG-INVENTORY-001`).
 - pnpm-lock v5/v6 layouts unsupported (`TG-PNPM-002`).
-- Provenance attestation verification is not yet implemented (phase 5);
-  the `required-provenance` policy reports `indeterminate`.
+- Provenance: Rekor transparency-log verification is not performed;
+  Fulcio keyless identity requires a `VerifierPlugin` (see
+  docs/provenance.md and ADR-0006).

@@ -23,7 +23,8 @@
     "@trustgraph/core": "workspace:*",
     "@trustgraph/graph": "workspace:*",
     "@trustgraph/parsers": "workspace:*",
-    "@trustgraph/policy": "workspace:*"
+    "@trustgraph/policy": "workspace:*",
+    "@trustgraph/provenance": "workspace:*"
   },
   "devDependencies": {
     "@biomejs/biome": "1.9.4",

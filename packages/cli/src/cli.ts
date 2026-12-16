@@ -4,6 +4,7 @@ import { parseArgs } from "node:util";
 import type { AnalysisReport, Component } from "@trustgraph/core";
 import { NodeFileReader, cycloneDxJsonAdapter, spdxJsonAdapter } from "@trustgraph/parsers";
 import { diffReports, reportToJson } from "@trustgraph/policy";
+import { verifyAttestation } from "@trustgraph/provenance";
 import {
   type CommandResult,
   TOOL_VERSION,
@@ -24,7 +25,7 @@ Commands:
   graph paths <component>     Show dependency paths to a component
   policy check                Run policies and report outcomes
   diff --baseline <file>      Diff current analysis against a baseline report
-  provenance verify <file>    Verify an attestation (phase 5 — not yet implemented)
+  provenance verify <file>    Verify a SLSA/in-toto attestation (DSSE or bare statement)
 
 Options:
   --format json|terminal|md   Output format (default: terminal)
@@ -189,11 +190,11 @@ export async function main(
         return await diffCmd(reader, parsed.values.baseline, report, exitCode);
       }
       case "provenance": {
-        return {
-          code: 3,
-          out: "",
-          err: "provenance verification is not yet implemented (phase 5)\n",
-        };
+        const file = rest[1];
+        if (rest[0] !== "verify" || file === undefined) {
+          return usage2("provenance verify <file>");
+        }
+        return await provenanceVerifyCmd(reader, file, config);
       }
       default:
         return { code: 2, out: "", err: `Unknown command: ${cmd}\n\n${USAGE}` };
@@ -341,6 +342,50 @@ async function diffCmd(
     out: `${lines.join("\n")}\n`,
     err: "",
   };
+}
+
+async function provenanceVerifyCmd(
+  reader: NodeFileReader,
+  file: string,
+  config: TrustGraphConfig,
+): Promise<CommandResult> {
+  let content: string;
+  try {
+    content = await reader.readFile(file);
+  } catch (err) {
+    return { code: 2, out: "", err: `${(err as Error).message}\n` };
+  }
+  const sha256 = createHash("sha256").update(content).digest("hex");
+  const result = await verifyAttestation(
+    { filePath: file, content, sha256 },
+    { ...(config.trust !== undefined ? { policy: config.trust } : {}) },
+  );
+
+  const lines = [
+    `Attestation: ${file}`,
+    `Status: ${result.status} · depth reached: ${result.depth ?? "none"}${result.requiredDepth !== undefined ? ` (required: ${result.requiredDepth})` : ""}`,
+  ];
+  if (result.subjectDigest !== undefined) lines.push(`Subject: sha256:${result.subjectDigest}`);
+  if (result.claims !== undefined) {
+    const c = result.claims;
+    if (c.builderId !== undefined) lines.push(`Builder: ${c.builderId}`);
+    if (c.sourceRepo !== undefined)
+      lines.push(
+        `Source: ${c.sourceRepo}${c.sourceDigest !== undefined ? ` @ ${c.sourceDigest}` : ""}`,
+      );
+    if (c.buildType !== undefined) lines.push(`Build type: ${c.buildType}`);
+  }
+  const err = result.diagnostics.map((d) => `[${d.severity}] ${d.code}: ${d.message}`).join("\n");
+
+  const code =
+    result.status === "verified"
+      ? 0
+      : result.status === "invalid" || result.status === "untrusted"
+        ? 1
+        : result.status === "unverifiable"
+          ? 3
+          : 1;
+  return { code, out: `${lines.join("\n")}\n`, err: err.length > 0 ? `${err}\n` : "" };
 }
 
 // Process entry point (skipped under test).

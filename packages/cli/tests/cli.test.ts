@@ -49,8 +49,15 @@ describe("trustgraph cli", () => {
     expect((await main(["bogus"])).code).toBe(2);
   });
 
-  it("provenance verify exits 3 until phase 5", async () => {
-    expect((await main(["provenance", "verify", "x.json"])).code).toBe(3);
+  it("provenance verify reports structure depth for a bare statement", async () => {
+    const r = await main(["provenance", "verify", "attestation.slsa.json"], { cwd: FIXTURE });
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("Status: verified");
+    expect(r.out).toContain("depth reached: structure");
+  });
+
+  it("provenance verify exits 2 for a missing file", async () => {
+    expect((await main(["provenance", "verify", "nope.json"], { cwd: FIXTURE })).code).toBe(2);
   });
 
   it("analyze --format json emits a parseable report", async () => {
