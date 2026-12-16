@@ -1,0 +1,5 @@
+{
+  // Use the workspace TypeScript (5.6.3) — its tsserver understands
+  // NodeNext .js -> .ts specifier resolution used by this codebase.
+  "typescript.tsdk": "node_modules\\typescript\\lib"
+}
