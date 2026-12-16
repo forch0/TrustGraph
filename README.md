@@ -1,5 +1,8 @@
 # TrustGraph — Software Supply Chain Intelligence
 
+[![CI](https://github.com/forch0/TrustGraph/actions/workflows/ci.yml/badge.svg)](https://github.com/forch0/TrustGraph/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 > Scanners tell you a package is vulnerable. TrustGraph tells you **how
 > it got into your dependency tree, what evidence backs the claim, how
 > fresh that evidence is, and which direct dependency to change to fix
