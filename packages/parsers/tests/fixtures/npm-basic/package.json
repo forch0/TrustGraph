@@ -1,0 +1,13 @@
+{
+  "name": "fixture-app",
+  "version": "1.0.0",
+  "dependencies": {
+    "alpha": "^1.0.0"
+  },
+  "devDependencies": {
+    "beta": "^2.1.0"
+  },
+  "optionalDependencies": {
+    "delta": "~4.0.0"
+  }
+}
