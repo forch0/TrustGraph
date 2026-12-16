@@ -16,7 +16,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@trustgraph/core": "workspace:*"
+    "@trustgraph/core": "workspace:*",
+    "yaml": "2.7.1"
   },
   "devDependencies": {
     "typescript": "5.6.3",

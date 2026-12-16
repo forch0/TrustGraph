@@ -11,12 +11,14 @@ import {
 import { cycloneDxJsonAdapter } from "./adapters/cyclonedx-json.js";
 import { ROOT_COMPONENT_ID, packageJsonAdapter } from "./adapters/package-json.js";
 import { packageLockAdapter } from "./adapters/package-lock.js";
+import { pnpmLockAdapter } from "./adapters/pnpm-lock.js";
 import { spdxJsonAdapter } from "./adapters/spdx-json.js";
 import type { InputAdapter, ParseResult } from "./types.js";
 
 export const defaultAdapters: InputAdapter[] = [
   packageJsonAdapter,
   packageLockAdapter,
+  pnpmLockAdapter,
   cycloneDxJsonAdapter,
   spdxJsonAdapter,
 ];
@@ -90,11 +92,13 @@ export async function collectInventory(
   // Edges emitted against versionless ids (e.g. manifest declarations)
   // must follow their endpoint through the merge, or they dangle.
   const edges = dedupeEdges(
-    results.flatMap((r) => r.edges).map((e) => ({
-      ...e,
-      from: idRemap.get(e.from) ?? e.from,
-      to: idRemap.get(e.to) ?? e.to,
-    })),
+    results
+      .flatMap((r) => r.edges)
+      .map((e) => ({
+        ...e,
+        from: idRemap.get(e.from) ?? e.from,
+        to: idRemap.get(e.to) ?? e.to,
+      })),
   );
 
   return {

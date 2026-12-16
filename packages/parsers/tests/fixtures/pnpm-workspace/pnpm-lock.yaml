@@ -1,0 +1,49 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      typescript:
+        specifier: 5.6.3
+        version: 5.6.3
+
+  packages/app:
+    dependencies:
+      alpha:
+        specifier: ^1.0.0
+        version: 1.0.0
+      internal-lib:
+        specifier: workspace:*
+        version: link:../lib
+      vitest:
+        specifier: 3.0.5
+        version: 3.0.5(@types/node@22.10.2)
+
+packages:
+
+  alpha@1.0.0:
+    resolution: {integrity: sha512-aaaa}
+
+  typescript@5.6.3:
+    resolution: {integrity: sha512-tttt}
+    hasBin: true
+
+  vitest@3.0.5:
+    resolution: {integrity: sha512-vvvv}
+
+snapshots:
+
+  alpha@1.0.0: {}
+
+  typescript@5.6.3: {}
+
+  vitest@3.0.5(@types/node@22.10.2):
+    dependencies:
+      '@types/node': 22.10.2
+
+  '@types/node@22.10.2': {}

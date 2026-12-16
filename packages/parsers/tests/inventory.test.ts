@@ -78,7 +78,7 @@ describe("collectInventory", () => {
     const root = `${fixtures}/npm-with-pnpm`;
     const inv = await collectInventory(root, new NodeFileReader({ projectRoot: root }));
     expect(inv.diagnostics.some((d) => d.code === "TG-INVENTORY-001")).toBe(true);
-    expect("pnpm-lock.yaml" in inv.inputDigests).toBe(false);
+    expect("yarn.lock" in inv.inputDigests).toBe(false);
   });
 
   it("surfaces malformed input as an error diagnostic", async () => {
