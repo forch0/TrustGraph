@@ -156,12 +156,18 @@ class Graph implements DependencyGraph {
     // Bounded: uses the same path enumeration limits as getPathsTo.
     for (const path of this.getPathsTo(componentId).paths) {
       const first = path[0];
-      const candidate = first === ROOT_ID && path.length > 1 ? path[1] : first;
+      const candidate =
+        first !== undefined && this.isRootNode(first) && path.length > 1 ? path[1] : first;
       if (candidate === undefined) continue;
       const comp = this.components.get(candidate);
       if (comp?.direct) responsible.add(candidate);
     }
     return this.resolve([...responsible]);
+  }
+
+  /** Project-root marker: explicit id or packageType "project" (SBOM roots). */
+  private isRootNode(id: string): boolean {
+    return id === ROOT_ID || this.components.get(id)?.packageType === "project";
   }
 
   /**

@@ -23,7 +23,11 @@ export interface ParseResult {
 export interface InputAdapter {
   /** Stable adapter id, e.g. "npm-package-json". */
   id: string;
-  /** Which filenames this adapter handles (basename match). */
-  detects(fileName: string): boolean;
+  /**
+   * Which inputs this adapter handles. `fileName` is the basename;
+   * `head` is a content prefix (first ~4 KiB) for formats identified
+   * by document fields rather than filename (e.g. SBOMs).
+   */
+  detects(fileName: string, head?: string): boolean;
   parse(input: ParserInput): ParseResult;
 }

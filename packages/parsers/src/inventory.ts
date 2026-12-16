@@ -1,17 +1,25 @@
 import { createHash } from "node:crypto";
 import { basename } from "node:path";
 import {
+  type Clock,
   type Component,
   type DependencyEdge,
   type Diagnostic,
   type FileReader,
   parsePurl,
 } from "@trustgraph/core";
+import { cycloneDxJsonAdapter } from "./adapters/cyclonedx-json.js";
 import { ROOT_COMPONENT_ID, packageJsonAdapter } from "./adapters/package-json.js";
 import { packageLockAdapter } from "./adapters/package-lock.js";
+import { spdxJsonAdapter } from "./adapters/spdx-json.js";
 import type { InputAdapter, ParseResult } from "./types.js";
 
-export const defaultAdapters: InputAdapter[] = [packageJsonAdapter, packageLockAdapter];
+export const defaultAdapters: InputAdapter[] = [
+  packageJsonAdapter,
+  packageLockAdapter,
+  cycloneDxJsonAdapter,
+  spdxJsonAdapter,
+];
 
 export interface Inventory {
   components: Component[];
@@ -31,23 +39,15 @@ export async function collectInventory(
   reader: FileReader,
   adapters: InputAdapter[] = defaultAdapters,
   candidateFiles: string[] = ["package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock"],
+  clock?: Clock,
 ): Promise<Inventory> {
   const diagnostics: Diagnostic[] = [];
   const results: ParseResult[] = [];
   const inputDigests: Record<string, string> = {};
+  const observedAt = (clock?.now() ?? new Date()).toISOString();
 
   for (const rel of candidateFiles) {
     if (!(await reader.exists(rel))) continue;
-    const adapter = adapters.find((a) => a.detects(basename(rel)));
-    if (!adapter) {
-      diagnostics.push({
-        code: "TG-INVENTORY-001",
-        severity: "info",
-        message: `${rel} detected but no adapter supports it yet`,
-        sourceFile: rel,
-      });
-      continue;
-    }
     let content: string;
     try {
       content = await reader.readFile(rel);
@@ -60,9 +60,26 @@ export async function collectInventory(
       });
       continue;
     }
+    const adapter = adapters.find((a) => a.detects(basename(rel), content.slice(0, 4096)));
+    if (!adapter) {
+      diagnostics.push({
+        code: "TG-INVENTORY-001",
+        severity: "info",
+        message: `${rel} detected but no adapter supports it yet`,
+        sourceFile: rel,
+      });
+      continue;
+    }
     const sha256 = createHash("sha256").update(content).digest("hex");
     inputDigests[rel] = sha256;
     results.push(adapter.parse({ filePath: rel, content, sha256 }));
+  }
+
+  // Stamp the real observation time on all evidence (adapters leave an
+  // epoch placeholder so parse() stays pure).
+  const stamp = new Date(observedAt).toISOString();
+  for (const c of results.flatMap((r) => r.components)) {
+    for (const e of c.evidence) e.observedAt = stamp;
   }
 
   const components = reconcile(
@@ -95,21 +112,24 @@ function reconcile(components: Component[], diagnostics: Diagnostic[]): Componen
   for (const c of components) {
     if (c.version !== undefined) {
       const key = identityKey(c);
-      if (key) byVersionedIdentity.set(key, c);
+      if (key && !byVersionedIdentity.has(key)) byVersionedIdentity.set(key, c);
     }
   }
 
   const merged = new Map<string, Component>();
   for (const c of components) {
     const key = identityKey(c);
+    // A versionless component merges into a versioned one of the same
+    // package identity (e.g. manifest declaration → lockfile resolution).
     const target = c.version === undefined && key ? byVersionedIdentity.get(key) : undefined;
-    if (target) {
-      target.direct = target.direct || c.direct;
-      target.sourceFiles = [...new Set([...target.sourceFiles, ...c.sourceFiles])];
-      target.evidence = [...target.evidence, ...c.evidence];
+    const existing = target ?? merged.get(c.id);
+    if (existing && existing !== c) {
+      existing.direct = existing.direct || c.direct;
+      existing.sourceFiles = [...new Set([...existing.sourceFiles, ...c.sourceFiles])];
+      existing.evidence = [...existing.evidence, ...c.evidence];
       continue;
     }
-    if (c.version === undefined && c.id !== ROOT_COMPONENT_ID && key) {
+    if (c.version === undefined && c.id !== ROOT_COMPONENT_ID && key && !target) {
       diagnostics.push({
         code: "TG-INVENTORY-002",
         severity: "info",

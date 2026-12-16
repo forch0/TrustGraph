@@ -31,10 +31,23 @@ describe("collectInventory", () => {
     expect(inv.inputDigests["package.json"]).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it("is deterministic across runs", async () => {
+  it("is deterministic across runs with an injected clock", async () => {
     const root = `${fixtures}/npm-nested`;
-    const a = await collectInventory(root, new NodeFileReader({ projectRoot: root }));
-    const b = await collectInventory(root, new NodeFileReader({ projectRoot: root }));
+    const clock = { now: () => new Date("2026-12-16T00:00:00Z") };
+    const a = await collectInventory(
+      root,
+      new NodeFileReader({ projectRoot: root }),
+      undefined,
+      undefined,
+      clock,
+    );
+    const b = await collectInventory(
+      root,
+      new NodeFileReader({ projectRoot: root }),
+      undefined,
+      undefined,
+      clock,
+    );
     expect(JSON.stringify(a.components)).toBe(JSON.stringify(b.components));
     expect(JSON.stringify(a.edges)).toBe(JSON.stringify(b.edges));
   });
@@ -50,5 +63,25 @@ describe("collectInventory", () => {
     const root = `${fixtures}/npm-malformed`;
     const inv = await collectInventory(root, new NodeFileReader({ projectRoot: root }));
     expect(inv.diagnostics.some((d) => d.code === "TG-PARSE-001")).toBe(true);
+  });
+
+  it("ingests an SBOM passed as an explicit candidate file", async () => {
+    const root = `${fixtures}/sbom`;
+    const inv = await collectInventory(
+      root,
+      new NodeFileReader({ projectRoot: root }),
+      undefined,
+      ["sbom.cdx.json", "sbom.spdx.json"],
+      { now: () => new Date("2026-12-16T00:00:00Z") },
+    );
+    // CycloneDX + SPDX agree on the same logical components → merged by purl.
+    const alpha = inv.components.find((c) => c.id === "pkg:npm/alpha@1.0.0");
+    expect(alpha).toBeDefined();
+    expect(alpha?.evidence.filter((e) => e.kind === "sbom")).toHaveLength(2);
+    // Edges from both documents are present.
+    expect(inv.edges.some((e) => e.sourceFile === "sbom.cdx.json")).toBe(true);
+    expect(inv.edges.some((e) => e.sourceFile === "sbom.spdx.json")).toBe(true);
+    // Clock injection stamps evidence deterministically.
+    expect(alpha?.evidence[0]?.observedAt).toBe("2026-12-16T00:00:00.000Z");
   });
 });
